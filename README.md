@@ -24,7 +24,7 @@ The Roam host supplies its API. The npm package is marked private to prevent acc
 
 ### Standalone OCI installer
 
-As an alternative to Git, use `ghcr.io/reta-ygs/pi-roam-cloudflare-access` as an init container on Linux (amd64 or arm64). The workflow builds `sha-<full-commit>` and `main` on tested pushes to `main`. Pin a reviewed image digest. This image contains neither Roam nor a chart.
+As an alternative to Git, use `ghcr.io/reta-ygs/pi-roam-cloudflare-access` as an init container on Linux (amd64 or arm64). After tests pass on `main`, CI publishes `sha-<full-commit>` without a floating tag. Pin a reviewed image digest. This image contains neither Roam nor a chart.
 
 Run the default entrypoint as `1000:1000` with a read-only root filesystem, no capabilities, no network access and no credentials. Mount only a dedicated writable `emptyDir` at `/out` (for example, use `fsGroup: 1000`). Do not mount a home directory or persistent volume. The installer must be the only writer. It checks existing files before resuming a matching interrupted install and refuses foreign or changed content. Use a fresh volume for upgrades.
 

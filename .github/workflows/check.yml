@@ -47,4 +47,4 @@ jobs:
       - run: |
           docker buildx build --platform linux/amd64,linux/arm64 --push \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            -t "$IMAGE:sha-$GITHUB_SHA" -t "$IMAGE:main" .
+            -t "$IMAGE:sha-$GITHUB_SHA" .
