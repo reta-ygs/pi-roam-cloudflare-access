@@ -2,6 +2,7 @@
 	"name": "@reta-ygs/pi-roam-cloudflare-access",
 	"version": "0.1.0",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"engines": {
 		"node": ">=26.15.1"
@@ -9,6 +10,7 @@
 	"files": [
 		"plugin.json",
 		"*.ts",
+		"LICENSE",
 		"README.md"
 	],
 	"scripts": {
