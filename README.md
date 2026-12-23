@@ -22,6 +22,16 @@ npm ci --ignore-scripts --omit=dev --omit=peer
 
 The Roam host supplies its API. The npm package is marked private to prevent accidental npm publication; the Git repository is public.
 
+### Standalone OCI installer
+
+As an alternative to Git, use `ghcr.io/reta-ygs/pi-roam-cloudflare-access` as an init container on Linux (amd64 or arm64). After tests pass on `main`, CI publishes `sha-<full-commit>` without a floating tag. Pin a reviewed image digest. This image contains neither Roam nor a chart.
+
+Run the default entrypoint as `1000:1000` with a read-only root filesystem, no capabilities, no network access and no credentials. Mount only a dedicated writable `emptyDir` at `/out` (for example, use `fsGroup: 1000`). Do not mount a home directory or persistent volume. The installer must be the only writer. It checks existing files before resuming a matching interrupted install and refuses foreign or changed content. Use a fresh volume for upgrades.
+
+Mount that volume read-only in Roam as **one plugin directory**, for example `plugins/cloudflare-access` under the server directory. Its root already contains `plugin.json`, the TypeScript sources, package metadata, documentation, licenses and the locked `node_modules/jose`. No server-side npm install is needed.
+
+### Server settings
+
 Set these environment variables on the **Roam server process** before starting it:
 
 | Variable              | Value                                                                                |
@@ -84,3 +94,7 @@ npm test
 ```
 
 The integration test starts a disposable Roam server on loopback with synthetic identities and an in-process JWKS fixture. It verifies login, identity reuse, group replacement, subject isolation and expiry. Set `ROAM_TEST_CLI` to another compatible Roam CLI JavaScript entry point to exercise that release. The tests do not contact a real Access application or run a browser.
+
+## Licenses
+
+The plugin and installer source use the [MIT License](LICENSE). The installer copies the MIT notice for [jose](https://www.npmjs.com/package/jose) (copyright 2018 Filip Skokan) from the package pinned in `package-lock.json` to `node_modules/jose/LICENSE.md`. The scratch image also includes the Go runtime's BSD-3-Clause notice at `/licenses/Go.txt`.

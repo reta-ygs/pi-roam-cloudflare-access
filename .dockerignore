@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!plugin.json
+!plugin.ts
+!access.ts
+!server.ts
+!LICENSE
+!README.md
+!install.go
