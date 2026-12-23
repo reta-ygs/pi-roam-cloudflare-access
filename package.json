@@ -1,0 +1,31 @@
+{
+	"name": "@reta-ygs/pi-roam-cloudflare-access",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"files": [
+		"plugin.json",
+		"*.ts",
+		"README.md"
+	],
+	"scripts": {
+		"format": "biome check --write .",
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --test --test-timeout=120000 \"test/*.test.ts\""
+	},
+	"dependencies": {
+		"jose": "6.3.1"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.12",
+		"@earendil-works/pi-roam": "1.11.0",
+		"@types/node": "26.6.12",
+		"typescript": "7.1.2"
+	}
+}

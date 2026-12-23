@@ -1,0 +1,8 @@
+{
+	"formatter": {
+		"lineWidth": 110
+	},
+	"files": {
+		"includes": ["**", "!!package-lock.json"]
+	}
+}
