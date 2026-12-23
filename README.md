@@ -1,7 +1,7 @@
 # Cloudflare Access
 
 Sign in to [Pi Roam](https://pi.dev/roam) through a Cloudflare Access self-hosted application.
-This server plugin provisions a Roam person on first sign-in. It does not grant an owner role, replace the identity provider, or import a directory.
+This server plugin provisions a Roam person on first sign-in. By default it does not grant an owner role, replace the identity provider, or import a directory.
 
 ## Before you install
 
@@ -53,6 +53,12 @@ http://roam.example.com:8080 {
 The tunnel must preserve the external hostname when talking to Caddy. Do not expose this listener or allow clients to supply the assertion themselves. Roam's forwarded-loopback admission is essential: preserving the public Host upstream instead will not enable this plugin.
 
 Start Roam, check `pi-roam plugin list` for `reta.cloudflare`, and visit the site root in a fresh browser profile. After Access authentication, select **Sign in with Cloudflare Access**. The direct sign-in page is `/_pi-roam/sign-in/cloudflare-access/login`. If a previous session is stale, visit this page again. Check the new person's permissions in Roam before granting access to data.
+
+## Optional single-owner mode
+
+For a dedicated personal server, set `PI_CF_ACCESS_MODE=owner` and **unset** `PI_CF_ACCESS_GROUPS`. Restrict Access to the owner. The login URL is now `/_pi-roam/sign-in/cloudflare-access-owner/login`. No new person or groups are created. The first login requires both a verified application JWT and a one-time pairing code.
+
+Request the code locally via the protected Roam server socket: send the newline-delimited JSON command `{"kind":"command","name":"cloudflare-owner-code"}` and read the answer's `value`. Treat socket access and the code as owner credentials. Never share them. On the sign-in page, verify the intended Access account and enter the code within ten minutes. A replacement code invalidates the previous one. After pairing, leave the field blank. Only that issuer, audience and subject can sign in as the existing owner. A changed account or app cannot claim the owner by matching email, and the command will not issue another code while bound. Protect the database and keep an independent local recovery path.
 
 ## Identity and permissions
 

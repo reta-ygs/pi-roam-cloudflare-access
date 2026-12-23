@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 
 export interface Settings {
+	ownerOnly: boolean;
 	origin: string;
 	issuer: string;
 	audience: string;
@@ -23,8 +24,12 @@ export function settings(env: NodeJS.ProcessEnv): Settings | undefined {
 		PI_CF_ACCESS_AUD: audience,
 		PI_CF_ACCESS_ORIGIN: origin,
 		PI_CF_ACCESS_GROUPS: mapping,
+		PI_CF_ACCESS_MODE: mode,
 	} = env;
-	if ([team, audience, origin, mapping].every((value) => value === undefined)) return;
+	if ([team, audience, origin, mapping, mode].every((value) => value === undefined)) return;
+	if (mode !== undefined && mode !== "owner" && mode !== "people")
+		throw new Error("Invalid PI_CF_ACCESS_MODE");
+	if (mode === "owner" && mapping !== undefined) throw new Error("Owner mode does not manage groups");
 	if (!team || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(team))
 		throw new Error("Invalid PI_CF_ACCESS_TEAM");
 	if (!audience || !/^[a-f0-9]{64}$/.test(audience)) throw new Error("Invalid PI_CF_ACCESS_AUD");
@@ -45,7 +50,13 @@ export function settings(env: NodeJS.ProcessEnv): Settings | undefined {
 		if (!text(claim) || !text(group)) throw new Error("Invalid PI_CF_ACCESS_GROUPS entry");
 		groups.set(claim, group);
 	}
-	return { origin, issuer: `https://${team}.cloudflareaccess.com`, audience, groups };
+	return {
+		ownerOnly: mode === "owner",
+		origin,
+		issuer: `https://${team}.cloudflareaccess.com`,
+		audience,
+		groups,
+	};
 }
 
 function memberships(custom: unknown, mapping: Settings["groups"]): string[] {
